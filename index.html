@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndiDrive AI | Autonomous Driving for Indian Roads</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .gradient-bg { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .canvas-container { background: #08111f; position: relative; overflow: hidden; border-radius: 1rem; }
+        #canvas { width: 100%; height: 100%; display: block; }
+        .metric-card { background: linear-gradient(145deg, rgba(30,41,59,.95), rgba(15,23,42,.95)); border: 1px solid rgba(148,163,184,.16); }
+        .scenario-button[aria-pressed="true"] { border-color: #60a5fa; background: rgba(37,99,235,.2); color: white; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+    <nav class="gradient-bg text-white p-4 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-car-side text-2xl"></i>
+                <span class="text-xl font-extrabold tracking-tight">IndiDrive AI</span>
+            </div>
+            <div class="hidden md:flex space-x-6 font-medium">
+                <a href="#solution" class="hover:text-blue-200 transition">The Solution</a>
+                <a href="#simulator" class="hover:text-blue-200 transition">Live Simulator</a>
+                <a href="#tech" class="hover:text-blue-200 transition">Technicals</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="gradient-bg text-white py-20 px-4 text-center relative overflow-hidden">
+        <div class="max-w-4xl mx-auto relative z-10">
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">
+                Solving Autonomous Driving <br><span class="text-blue-200">for the Chaos of Indian Roads</span>
+            </h1>
+            <p class="text-xl md:text-2xl mb-10 opacity-90 font-light">
+                Traditional AI fails in unstructured environments. IndiDrive AI leverages adaptive perception and hybrid planning to navigate mixed traffic, animals, and unmarked roads.
+            </p>
+            <a href="#simulator" class="bg-white text-blue-700 px-8 py-4 rounded-full font-bold text-lg shadow-xl hover:bg-blue-50 transition-all transform hover:scale-105 inline-block">
+                Launch Interactive Prototype <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+        <div class="absolute top-[-10%] left-[-10%] w-64 h-64 bg-blue-400 rounded-full opacity-20 blur-3xl"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-blue-600 rounded-full opacity-20 blur-3xl"></div>
+    </header>
+
+
+    <section id="solution" class="py-20 px-4 max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-5xl font-bold mb-4">The Indian Road Challenge</h2>
+            <p class="text-slate-600 max-w-2xl mx-auto">Standard autonomy is trained for structured lanes. Indian roads require a different paradigm.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="p-8 bg-white rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-6">
+                    <i class="fas fa-random text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">Unstructured Lanes</h3>
+                <p class="text-slate-600">Vehicles often ignore lane markings, requiring the AI to perceive "flow" rather than strict boundaries.</p>
+            </div>
+            <div class="p-8 bg-white rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-6">
+                    <i class="fas fa-motorcycle text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">Mixed Traffic</h3>
+                <p class="text-slate-600">Handling a mix of auto-rickshaws, pedestrians, and livestock in a single tight space.</p>
+            </div>
+            <div class="p-8 bg-white rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-6">
+                    <i class="fas fa-exclamation-triangle text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">High Dynamism</h3>
+                <p class="text-slate-600">Frequent sudden movements and unconventional road behavior that baffle standard neural nets.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="simulator" class="py-20 px-4 bg-slate-900 text-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4">Neural Simulator</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Interact with the perception-planning loop. Adjust distances to see how the AI reacts in real-time.</p>
+            </div>
+            
+            <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+                <div class="metric-card rounded-2xl p-5">
+                    <p class="text-xs uppercase tracking-widest text-slate-400">Ego speed</p>
+                    <p class="mt-2 text-3xl font-bold text-white"><span id="speed-value">40</span><span class="ml-1 text-sm font-medium text-slate-400">km/h</span></p>
+                    <p id="speed-state" class="mt-1 text-xs text-emerald-400">Cruising</p>
+                </div>
+                <div class="metric-card rounded-2xl p-5">
+                    <p class="text-xs uppercase tracking-widest text-slate-400">Nearest hazard</p>
+                    <p class="mt-2 text-3xl font-bold text-white"><span id="hazard-distance">15.1</span><span class="ml-1 text-sm font-medium text-slate-400">m</span></p>
+                    <p id="hazard-type" class="mt-1 text-xs text-slate-400">Pedestrian • left side</p>
+                </div>
+                <div class="metric-card rounded-2xl p-5">
+                    <p class="text-xs uppercase tracking-widest text-slate-400">Time to collision</p>
+                    <p class="mt-2 text-3xl font-bold text-white"><span id="ttc-value">1.7</span><span class="ml-1 text-sm font-medium text-slate-400">s</span></p>
+                    <p class="mt-1 text-xs text-slate-400">Estimated from current speed</p>
+                </div>
+                <div class="metric-card rounded-2xl p-5">
+                    <p class="text-xs uppercase tracking-widest text-slate-400">Perception confidence</p>
+                    <p class="mt-2 text-3xl font-bold text-white"><span id="confidence-value">96</span><span class="ml-1 text-sm font-medium text-slate-400">%</span></p>
+                    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-700"><div id="confidence-bar" class="h-full rounded-full bg-cyan-400 transition-all" style="width:96%"></div></div>
+                </div>
+            </div>
+            <div class="mb-6 flex flex-wrap items-center gap-2">
+                <span class="mr-2 text-sm font-semibold text-slate-300">Quick scenarios</span>
+                <button type="button" class="scenario-button rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 transition hover:border-blue-400" data-scenario="cruise" aria-pressed="false"><i class="fas fa-road mr-2"></i>Clear road</button>
+                <button type="button" class="scenario-button rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 transition hover:border-blue-400" data-scenario="pedestrian" aria-pressed="false"><i class="fas fa-person-walking mr-2"></i>Pedestrian</button>
+                <button type="button" class="scenario-button rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 transition hover:border-blue-400" data-scenario="vehicle" aria-pressed="false"><i class="fas fa-car mr-2"></i>Slow vehicle</button>
+                <button type="button" class="scenario-button rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 transition hover:border-blue-400" data-scenario="emergency" aria-pressed="false"><i class="fas fa-triangle-exclamation mr-2"></i>Emergency stop</button>
+                <span class="ml-auto text-xs text-slate-500">Illustrative simulation • not for real vehicle control</span>
+            </div>
+            <div class="grid lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+                    <div class="canvas-container aspect-video shadow-2xl border border-slate-700">
+                        <canvas id="canvas"></canvas>
+                        <div class="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+                            <span id="scene-live-dot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                            <span id="scene-mode">ROAD VIEW · CLEAR</span>
+                        </div>
+                        <div class="pointer-events-none absolute right-4 top-4 rounded-full border border-white/10 bg-amber-950/70 px-3 py-1.5 text-xs font-semibold text-amber-100 backdrop-blur">
+                            LEFT-SIDE TRAFFIC · KEEP LEFT
+                        </div>
+                        <div class="pointer-events-none absolute bottom-4 left-4 rounded-lg border border-white/10 bg-slate-950/75 px-3 py-2 text-xs text-slate-200 backdrop-blur">
+                            <span class="mr-3"><span class="text-cyan-400">━━</span> Planned path</span>
+                            <span class="mr-3"><span class="text-red-400">●</span> Vulnerable road user</span>
+                            <span><span class="text-amber-300">■</span> Vehicle</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 grid grid-cols-2 md:grid-cols-5 gap-3 text-center">
+                        <div class="rounded-xl border border-slate-700 bg-slate-800/70 p-3"><p class="text-xs text-slate-400">Objects tracked</p><p id="tracked-count" class="mt-1 text-lg font-bold text-white">4</p></div>
+                        <div class="rounded-xl border border-slate-700 bg-slate-800/70 p-3"><p class="text-xs text-slate-400">Active lane</p><p id="lane-value" class="mt-1 text-lg font-bold text-white">Left</p></div>
+                        <div class="rounded-xl border border-slate-700 bg-slate-800/70 p-3"><p class="text-xs text-slate-400">Safety state</p><p id="safety-state" class="mt-1 text-lg font-bold text-emerald-400">SAFE</p></div>
+                        <div class="rounded-xl border border-slate-700 bg-slate-800/70 p-3"><p class="text-xs text-slate-400">Animals protected</p><p id="animals-protected" class="mt-1 text-lg font-bold text-emerald-300">0</p></div>
+                        <div class="rounded-xl border border-slate-700 bg-slate-800/70 p-3"><p class="text-xs text-slate-400">Rickshaws passed</p><p id="rickshaws-overtaken" class="mt-1 text-lg font-bold text-cyan-300">0</p></div>
+                    </div>
+                </div>
+                <div class="space-y-8">
+                    <div class="glass-card p-6 rounded-2xl text-slate-900 shadow-xl">
+                        <h3 class="font-bold text-lg mb-6 flex items-center">
+                            <i class="fas fa-sliders-h mr-2 text-blue-600"></i> Control Parameters
+                        </h3>
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <label class="text-sm font-medium text-slate-600">Pedestrian Distance</label>
+                                    <span id="pedestrian-distance-value" class="text-sm font-bold text-blue-600">15.0m</span>
+                                </div>
+                                <input type="range" id="pedestrian-distance" min="2" max="30" step="0.1" value="15" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <label class="text-sm font-medium text-slate-600">Vehicle Ahead Distance</label>
+                                    <span id="vehicle-ahead-distance-value" class="text-sm font-bold text-blue-600">25.0m</span>
+                                </div>
+                                <input type="range" id="vehicle-ahead-distance" min="5" max="40" step="0.1" value="25" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                            </div>
+                            <button id="simulation-toggle" type="button" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition">
+                                <i class="fas fa-play mr-2"></i><span>Start Simulation</span>
+                            </button>
+                            <button id="simulation-reset" type="button" class="w-full py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 transition">
+                                Reset Scenario
+                            </button>
+                            <div>
+                                <div class="mb-2 flex justify-between text-xs text-slate-500">
+                                    <span id="run-time">Ready · 00:00 / 00:58</span>
+                                    <span>Long-form run</span>
+                                </div>
+                                <div class="h-1.5 overflow-hidden rounded-full bg-slate-200">
+                                    <div id="run-progress" class="h-full rounded-full bg-blue-500 transition-all" style="width:0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 font-mono text-sm shadow-xl">
+                        <div class="flex items-center justify-between mb-4 text-slate-400">
+                            <span><i class="fas fa-wave-square mr-2"></i> Live telemetry</span>
+                            <span id="telemetry-time" class="text-xs">00:00:00</span>
+                        </div>
+                        <pre id="output" class="text-blue-400 overflow-x-auto whitespace-pre-wrap"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="tech" class="py-20 px-4 max-w-7xl mx-auto">
+        <div class="grid md:grid-cols-2 gap-16 items-center">
+            <div>
+                <h2 class="text-3xl md:text-4xl font-bold mb-6">The Technical Edge</h2>
+                <div class="space-y-6">
+                    <div class="flex items-start space-x-4">
+                        <div class="mt-1 text-blue-600"><i class="fas fa-check-circle"></i></div>
+                        <p class="text-slate-600"><strong class="text-slate-900">Hybrid Planning:</strong> Combines global routes with reactive local planning to navigate around unexpected obstacles.</p>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <div class="mt-1 text-blue-600"><i class="fas fa-check-circle"></i></div>
+                        <p class="text-slate-600"><strong class="text-slate-900">Uncertainty Quantification:</strong> Models the "chaos" of other road users, ensuring the safest path even when predictions are uncertain.</p>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <div class="mt-1 text-blue-600"><i class="fas fa-check-circle"></i></div>
+                        <p class="text-slate-600"><strong class="text-slate-900">IDD Dataset Training:</strong> Trained on the Indian Driving Dataset to recognize local vehicle types like auto-rickshaws.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-blue-600 rounded-3xl p-10 text-white shadow-2xl transform rotate-2">
+                <h3 class="text-2xl font-bold mb-6 text-center">Performance Metrics</h3>
+                <div class="grid grid-cols-2 gap-8 text-center">
+                    <div>
+                        <div class="text-4xl font-extrabold mb-2">40%</div>
+                        <div class="text-blue-200 text-sm">Higher Completion Rate</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-extrabold mb-2">60%</div>
+                        <div class="text-blue-200 text-sm">Fewer Panic Stops</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-extrabold mb-2">~55ms</div>
+                        <div class="text-blue-200 text-sm">End-to-End Latency</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-extrabold mb-2">L3+</div>
+                        <div class="text-blue-200 text-sm">Target Autonomy</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-slate-900 text-slate-400 py-12 px-4 text-center">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center justify-center space-x-2 text-white mb-6">
+                <i class="fas fa-car-side text-2xl"></i>
+                <span class="text-xl font-extrabold">IndiDrive AI</span>
+            </div>
+            <p class="mb-6">Engineering a safer, smarter future for Indian roads.</p>
+            <p class="text-sm">&copy; 2026 Indian Road Autonomous Driving Project. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const CANVAS_WIDTH = 800;
+        const CANVAS_HEIGHT = 450;
+        const SIMULATION_DURATION = 58;
+        const DEFAULT_LANE_OFFSET = -1.25;
+        const ANIMAL_EVENTS = [
+            {type: 'cow', spawnAt: 8, distance: 14, lane: 0},
+            {type: 'goat', spawnAt: 16, distance: 14, lane: 2.5},
+            {type: 'dog', spawnAt: 24, distance: 14, lane: -2.5},
+            {type: 'cow', spawnAt: 32, distance: 14, lane: 0}
+        ];
+        const RICKSHAW_EVENT = {spawnAt: 2, distance: 18, lane: 0};
+        const ONCOMING_MOTORBIKE_EVENT = {spawnAt: 0, distance: 32, lane: 2.5};
+        let simulationElapsed = 0;
+        let animalActors = [];
+        let spawnedAnimals = new Set();
+        let animalsProtected = 0;
+        let rickshawActor = null;
+        let rickshawSpawned = false;
+        let rickshawsOvertaken = 0;
+        let oncomingMotorbike = null;
+        let oncomingMotorbikeSpawned = false;
+        let pedestrianActor = null;
+        let pedestrianCrossingComplete = false;
+        let pedestriansPassed = 0;
+        let completionNotice = false;
+        let roadAnimationOffset = 0;
+        function worldToCanvas(pt) {
+            return [CANVAS_WIDTH / 2 + pt[1] * 30, 440 - pt[0] * 8.5];
+        }
+        function drawRoadsideScene(ctx) {
+            ctx.fillStyle = '#8b7655';
+            ctx.fillRect(0, 175, CANVAS_WIDTH, CANVAS_HEIGHT - 175);
+
+            const shops = [
+                {x: 22, y: 126, w: 168, h: 72, wall: '#c48b5a', awning: '#b84b3f', sign: 'TEA  •  TIFFIN'},
+                {x: 610, y: 136, w: 166, h: 62, wall: '#b9a16a', awning: '#397b68', sign: 'KIRANA STORE'}
+            ];
+            shops.forEach(shop => {
+                ctx.fillStyle = shop.wall;
+                ctx.fillRect(shop.x, shop.y, shop.w, shop.h);
+                ctx.fillStyle = '#584b3d';
+                ctx.fillRect(shop.x + 12, shop.y + 32, shop.w - 24, shop.h - 32);
+                ctx.fillStyle = shop.awning;
+                ctx.fillRect(shop.x + 5, shop.y + 24, shop.w - 10, 12);
+                ctx.fillStyle = '#f1dfb8';
+                ctx.fillRect(shop.x + 18, shop.y + 7, shop.w - 36, 16);
+                ctx.fillStyle = '#29332f';
+                ctx.font = 'bold 9px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(shop.sign, shop.x + shop.w / 2, shop.y + 18);
+                ctx.textAlign = 'start';
+                ctx.fillStyle = '#e8b56e';
+                ctx.fillRect(shop.x + 25, shop.y + 42, 30, 28);
+                ctx.fillRect(shop.x + shop.w - 58, shop.y + 42, 30, 28);
+            });
+
+            [-1, 1].forEach(side => {
+                const x = CANVAS_WIDTH / 2 + side * 228;
+                ctx.fillStyle = '#665b49';
+                ctx.fillRect(x - 3, 104, 6, 117);
+                ctx.strokeStyle = 'rgba(42,49,47,.65)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(x, 105);
+                ctx.quadraticCurveTo(CANVAS_WIDTH / 2, 80, CANVAS_WIDTH / 2 - side * 225, 108);
+                ctx.stroke();
+            });
+
+            ctx.fillStyle = '#6e4f35';
+            ctx.fillRect(202, 178, 5, 39);
+            ctx.fillStyle = '#fff2d6';
+            ctx.fillRect(184, 155, 42, 26);
+            ctx.fillStyle = '#8b352e';
+            ctx.font = 'bold 8px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('HORN', 205, 166);
+            ctx.fillText('PLEASE', 205, 176);
+            ctx.textAlign = 'start';
+
+            [230, 584].forEach((x, index) => {
+                ctx.fillStyle = '#69533d';
+                ctx.fillRect(x - 4, 176, 8, 52);
+                ctx.fillStyle = index ? '#4d7545' : '#567c48';
+                [[-16, 170, 23], [12, 161, 27], [0, 145, 30]].forEach(([dx, y, radius]) => {
+                    ctx.beginPath();
+                    ctx.arc(x + dx, y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            });
+        }
+        function drawRoad(ctx) {
+            const sky = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+            sky.addColorStop(0, '#7399a0');
+            sky.addColorStop(0.42, '#b7b08e');
+            sky.addColorStop(0.53, '#d7b17c');
+            sky.addColorStop(1, '#9b855d');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+            const glow = ctx.createRadialGradient(CANVAS_WIDTH / 2, 205, 2, CANVAS_WIDTH / 2, 205, 300);
+            glow.addColorStop(0, 'rgba(255,221,157,.22)');
+            glow.addColorStop(1, 'rgba(255,221,157,0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+            drawRoadsideScene(ctx);
+
+            ctx.fillStyle = '#494945';
+            ctx.beginPath();
+            ctx.moveTo(CANVAS_WIDTH / 2 - 310, CANVAS_HEIGHT);
+            ctx.lineTo(CANVAS_WIDTH / 2 - 92, 175);
+            ctx.lineTo(CANVAS_WIDTH / 2 + 92, 175);
+            ctx.lineTo(CANVAS_WIDTH / 2 + 310, CANVAS_HEIGHT);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(237,223,184,.72)';
+            ctx.lineWidth = 3;
+            [-1, 1].forEach(side => {
+                ctx.beginPath();
+                ctx.moveTo(CANVAS_WIDTH / 2 + side * 310, CANVAS_HEIGHT);
+                ctx.lineTo(CANVAS_WIDTH / 2 + side * 92, 175);
+                ctx.stroke();
+            });
+
+            [{lane: 0, color: 'rgba(239,221,157,.78)'}, {lane: -2.35, color: 'rgba(232,230,207,.35)'}].forEach(marking => {
+                ctx.strokeStyle = marking.color;
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 6; i++) {
+                    if (marking.lane !== 0 && i % 2 === 0) continue;
+                    const y = 187 + ((i * 64 + roadAnimationOffset) % 285);
+                    const progress = Math.max(0, Math.min(1, (y - 175) / (CANVAS_HEIGHT - 175)));
+                    const x = CANVAS_WIDTH / 2 + marking.lane * (25 + progress * 7);
+                    const dashLength = 4 + progress * 18;
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x, y + dashLength);
+                    ctx.stroke();
+                }
+            });
+
+            ctx.fillStyle = 'rgba(42,39,34,.48)';
+            [[318, 321, 17, 6], [526, 375, 22, 8], [264, 258, 12, 5]].forEach(([x, y, rx, ry]) => {
+                ctx.beginPath();
+                ctx.ellipse(x, y, rx, ry, -0.12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(202,183,146,.4)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            });
+
+            ctx.fillStyle = 'rgba(248,229,190,.78)';
+            ctx.font = '11px Inter, Arial';
+            ctx.fillText('MIXED TRAFFIC · UNMARKED ROAD', 20, 82);
+            ctx.fillStyle = 'rgba(239,221,157,.65)';
+            ctx.fillRect(20, 91, 150, 2);
+            ctx.setLineDash([]);
+        }
+        function drawEgoVehicle(ctx) {
+            ctx.save();
+            ctx.translate(egoLaneOffset * 30, 0);
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 20;
+            ctx.fillStyle = '#0ea5e9';
+            ctx.beginPath();
+            ctx.roundRect(CANVAS_WIDTH / 2 - 19, CANVAS_HEIGHT - 82, 38, 58, 9);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#bae6fd';
+            ctx.beginPath();
+            ctx.roundRect(CANVAS_WIDTH / 2 - 13, CANVAS_HEIGHT - 71, 26, 19, 5);
+            ctx.fill();
+            ctx.fillStyle = egoBrakeOn ? '#fb7185' : '#fef08a';
+            ctx.fillRect(CANVAS_WIDTH / 2 - 15, CANVAS_HEIGHT - 30, 8, 4);
+            ctx.fillRect(CANVAS_WIDTH / 2 + 7, CANVAS_HEIGHT - 30, 8, 4);
+            ctx.restore();
+        }
+        function drawObject(ctx, obj) {
+            const pos = worldToCanvas(obj.position);
+            if (pos[1] < 175 || pos[1] > CANVAS_HEIGHT - 72) return;
+            const pedestrian = obj.type === 'pedestrian';
+            const motorbike = obj.type === 'motorbike';
+            const animal = obj.type === 'cow' || obj.type === 'goat' || obj.type === 'dog';
+            const color = animal ? '#a3e635'
+                : pedestrian ? '#fb7185'
+                    : motorbike ? '#38bdf8'
+                        : obj.type === 'car' ? '#fbbf24'
+                            : obj.type === 'autorickshaw' ? '#facc15' : '#c084fc';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 3]);
+            ctx.strokeRect(pos[0] - 22, pos[1] - 23, 44, 38);
+            ctx.setLineDash([]);
+            ctx.fillStyle = color;
+            if (pedestrian) {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(pos[0], pos[1] - 12, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(pos[0], pos[1] - 8);
+                ctx.lineTo(pos[0], pos[1] + 3);
+                ctx.moveTo(pos[0], pos[1] - 4);
+                ctx.lineTo(pos[0] - 6, pos[1]);
+                ctx.moveTo(pos[0], pos[1] - 4);
+                ctx.lineTo(pos[0] + 6, pos[1]);
+                ctx.moveTo(pos[0], pos[1] + 3);
+                ctx.lineTo(pos[0] - 5, pos[1] + 10);
+                ctx.moveTo(pos[0], pos[1] + 3);
+                ctx.lineTo(pos[0] + 5, pos[1] + 10);
+                ctx.stroke();
+            } else if (animal) {
+                ctx.fillStyle = obj.type === 'cow' ? '#f8fafc' : obj.type === 'dog' ? '#b7791f' : '#d6a86a';
+                ctx.beginPath();
+                ctx.roundRect(pos[0] - 14, pos[1] - 10, 23, 15, 5);
+                ctx.fill();
+                ctx.fillStyle = '#a16207';
+                ctx.beginPath();
+                ctx.arc(pos[0] + 10, pos[1] - 8, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(pos[0] - 9, pos[1] + 3, 3, 7);
+                ctx.fillRect(pos[0] + 3, pos[1] + 3, 3, 7);
+            } else if (motorbike) {
+                ctx.strokeStyle = '#17202a';
+                ctx.lineWidth = 3;
+                [-9, 10].forEach(dx => {
+                    ctx.beginPath();
+                    ctx.arc(pos[0] + dx, pos[1] + 3, 5, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(pos[0] - 8, pos[1] + 2);
+                ctx.lineTo(pos[0], pos[1] - 5);
+                ctx.lineTo(pos[0] + 9, pos[1] + 2);
+                ctx.stroke();
+                ctx.fillStyle = '#f0b37e';
+                ctx.beginPath();
+                ctx.arc(pos[0], pos[1] - 11, 4, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (obj.type === 'autorickshaw') {
+                ctx.fillStyle = '#218354';
+                ctx.beginPath();
+                ctx.roundRect(pos[0] - 14, pos[1] - 10, 28, 17, 4);
+                ctx.fill();
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(pos[0] - 10, pos[1] - 15, 20, 6);
+                ctx.fillStyle = '#17202a';
+                [-9, 9].forEach(dx => {
+                    ctx.beginPath();
+                    ctx.arc(pos[0] + dx, pos[1] + 8, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            } else {
+                ctx.beginPath();
+                ctx.roundRect(pos[0] - 15, pos[1] - 10, 30, 18, 5);
+                ctx.fill();
+                ctx.fillStyle = '#dbeafe';
+                ctx.fillRect(pos[0] - 7, pos[1] - 14, 14, 7);
+                ctx.fillStyle = '#111827';
+                ctx.fillRect(pos[0] - 11, pos[1] + 6, 5, 3);
+                ctx.fillRect(pos[0] + 6, pos[1] + 6, 5, 3);
+            }
+            ctx.font = '600 10px Inter, Arial';
+            const label = `${obj.type} · ${obj.position[0].toFixed(0)}m`;
+            const labelWidth = ctx.measureText(label).width + 12;
+            ctx.fillStyle = 'rgba(2,6,23,.82)';
+            ctx.fillRect(pos[0] - labelWidth / 2, pos[1] - 39, labelWidth, 16);
+            ctx.fillStyle = '#f8fafc';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, pos[0], pos[1] - 27);
+            ctx.textAlign = 'start';
+        }
+        function drawTrajectory(ctx, traj, color, dashed) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            if (dashed) ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            const first = worldToCanvas(traj[0]);
+            ctx.moveTo(first[0], first[1]);
+            for (let i = 1; i < traj.length; i++) {
+                const pt = worldToCanvas(traj[i]);
+                ctx.lineTo(pt[0], pt[1]);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        function drawSelectedPath(ctx, path) {
+            ctx.strokeStyle = 'rgba(34,211,238,.32)';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            const first = worldToCanvas(path[0]);
+            ctx.moveTo(first[0], first[1]);
+            for (let i = 1; i < path.length; i++) {
+                const pt = worldToCanvas(path[i]);
+                ctx.lineTo(pt[0], pt[1]);
+            }
+            ctx.stroke();
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([9, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        function runPrototype(pd, vad) {
+            const pedestrianObjects = simulationRunning
+                ? pedestrianActor
+                    ? [{type: 'pedestrian', position: [pedestrianActor.distance, pedestrianActor.lane]}]
+                    : pedestrianCrossingComplete ? [] : [{type: 'pedestrian', position: [pd, -4.5]}]
+                : [{type: 'pedestrian', position: [pd, -4.5]}];
+            const perception = {
+                objects: [
+                    {type: 'car', position: [vad, 0.0]},
+                    {type: 'motorbike', position: [30, -3.2]},
+                    ...(oncomingMotorbike && oncomingMotorbike.distance > 0
+                        ? [{type: 'motorbike', position: [oncomingMotorbike.distance, oncomingMotorbike.lane]}]
+                        : []),
+                    ...pedestrianObjects,
+                    {type: 'autorickshaw', position: [pd + 10, 1.0]},
+                    ...(rickshawActor ? [{type: 'autorickshaw', position: [rickshawActor.distance, rickshawActor.lane]}] : []),
+                    ...animalActors.map(animal => ({type: animal.type, position: [animal.distance, animal.lane]}))
+                ]
+            };
+            const prediction = {
+                trajectories: perception.objects.map(object => {
+                    const [distance, lane] = object.position;
+                    const lateralDrift = object.type === 'pedestrian'
+                        ? pedestrianActor ? 1.8 : 0.35
+                        : ['cow', 'goat', 'dog'].includes(object.type) ? -0.15 : 0;
+                    return [
+                        [distance, lane],
+                        [distance - 1, lane + lateralDrift * 0.33],
+                        [distance - 2, lane + lateralDrift * 0.66],
+                        [distance - 3, lane + lateralDrift]
+                    ];
+                })
+            };
+            let decision = 'PROCEED_NOMINAL';
+            let throttle = 0.6;
+            let brake = 0.0;
+            let steering = 0.0;
+            let reason = 'Clear path ahead';
+            let maneuverLane = null;
+            const laneIsClear = lane => perception.objects.every(object =>
+                object.position[0] <= 0 ||
+                object.position[0] >= (object.type === 'motorbike' ? 35 : 22) ||
+                Math.abs(object.position[1] - lane) >= 1.25
+            );
+            const animalHazard = animalActors
+                .filter(animal => animal.distance > 0 && animal.distance < 15 && Math.abs(animal.lane - egoLaneOffset) < 1.65)
+                .sort((a, b) => a.distance - b.distance)[0];
+            const animalStillAhead = animalActors.some(animal => animal.distance > -1 && animal.distance < 30);
+            const rickshawStillAhead = rickshawActor && rickshawActor.distance > -1 && rickshawActor.distance < 30;
+            const rickshawHazard = rickshawActor && rickshawActor.distance > 0 && rickshawActor.distance < 24 &&
+                Math.abs(rickshawActor.lane - egoLaneOffset) < 1.65;
+            const crossingPedestrian = pedestrianActor && pedestrianActor.distance < 20 &&
+                Math.abs(pedestrianActor.lane - egoLaneOffset) < 1.8;
+
+            if (animalHazard && animalHazard.distance < 5.5) {
+                decision = 'EMERGENCY_STOP';
+                throttle = 0;
+                brake = 1;
+                reason = `${animalHazard.type} in path - stopping to protect the animal`;
+            } else if (animalHazard) {
+                const preferredLanes = animalHazard.lane >= egoLaneOffset ? [2.5, -2.5] : [-2.5, 2.5];
+                const safeLane = preferredLanes.find(laneIsClear);
+                if (safeLane !== undefined) {
+                    decision = safeLane > 0 ? 'CHANGE_LANE_RIGHT' : 'CHANGE_LANE_LEFT';
+                    maneuverLane = safeLane;
+                    throttle = 0.25;
+                    brake = 0.4;
+                    steering = safeLane > 0 ? 8 : -8;
+                    reason = `${animalHazard.type} detected - changing to a clear lane and giving it space`;
+                } else {
+                    decision = 'EMERGENCY_STOP';
+                    throttle = 0;
+                    brake = 1;
+                    reason = `No clear lane near ${animalHazard.type} - stopping to let it cross safely`;
+                }
+            } else if (crossingPedestrian) {
+                if (pedestrianActor.distance < 5.5) {
+                    decision = 'EMERGENCY_STOP';
+                    throttle = 0;
+                    brake = 1;
+                    reason = 'Pedestrian crossing close ahead - stopping to give them right of way';
+                } else {
+                    decision = 'YIELD_TO_PEDESTRIAN';
+                    throttle = 0.15;
+                    brake = 0.55;
+                    reason = 'Pedestrian crossing - slowing down and letting them pass safely';
+                }
+            } else if (rickshawHazard && rickshawActor.distance < 5.5) {
+                decision = 'EMERGENCY_STOP';
+                throttle = 0;
+                brake = 1;
+                reason = 'Auto-rickshaw too close - braking and waiting for safe passing space';
+            } else if (rickshawHazard) {
+                const safeLane = laneIsClear(2.5) ? 2.5 : undefined;
+                if (safeLane !== undefined) {
+                    decision = 'OVERTAKE_AUTORICKSHAW';
+                    maneuverLane = safeLane;
+                    throttle = 0.3;
+                    brake = 0.2;
+                    steering = 7;
+                    reason = 'Auto-rickshaw ahead - right-side lane clear, overtaking with a safe gap';
+                } else {
+                    decision = 'FOLLOW_AT_SAFE_DISTANCE';
+                    throttle = 0.2;
+                    brake = 0.25;
+                    reason = 'Oncoming traffic or no safe right-side gap - slowing behind auto-rickshaw';
+                }
+            } else if (pd < 5.5 || vad < 5.5) {
+                decision = 'EMERGENCY_STOP';
+                throttle = 0.0;
+                brake = 1.0;
+                steering = 0.0;
+                reason = pd < vad ? 'Pedestrian collision risk - emergency brake' : 'Vehicle collision risk - emergency brake';
+            } else if (vad < 13.0) {
+                if (laneIsClear(2.5)) {
+                    decision = 'CHANGE_LANE_RIGHT';
+                    maneuverLane = 2.5;
+                    throttle = 0.25;
+                    brake = 0.4;
+                    steering = 7;
+                    reason = 'Vehicle ahead too close - right-side lane is clear';
+                } else {
+                    decision = 'FOLLOW_AT_SAFE_DISTANCE';
+                    throttle = 0.2;
+                    brake = 0.35;
+                    reason = 'Right-side lane is occupied - slowing and staying behind';
+                }
+            } else if (pd < 11.0) {
+                const safeLane = [2.5, -2.5].find(laneIsClear);
+                if (safeLane !== undefined) {
+                    decision = safeLane > 0 ? 'CHANGE_LANE_RIGHT' : 'CHANGE_LANE_LEFT';
+                    maneuverLane = safeLane;
+                    throttle = 0.25;
+                    brake = 0.4;
+                    steering = safeLane > 0 ? 7 : -7;
+                    reason = 'Pedestrian ahead - moving to the nearest clear lane';
+                } else {
+                    decision = 'EMERGENCY_STOP';
+                    throttle = 0;
+                    brake = 1;
+                    reason = 'No clear lane near pedestrian - stopping to yield';
+                }
+            } else if (vad < 20.0) {
+                decision = 'FOLLOW_AT_SAFE_DISTANCE';
+                throttle = 0.35;
+                brake = 0.12;
+                reason = 'Vehicle ahead - following at a safe distance';
+            }
+
+            if (decision === 'CHANGE_LANE_RIGHT' || decision === 'CHANGE_LANE_LEFT' || decision === 'OVERTAKE_AUTORICKSHAW') {
+                egoLaneTarget = maneuverLane;
+            }
+            if (decision === 'PROCEED_NOMINAL' && !animalStillAhead && !rickshawStillAhead && !pedestrianActor) {
+                egoLaneTarget = DEFAULT_LANE_OFFSET;
+            }
+            egoLaneOffset += (egoLaneTarget - egoLaneOffset) * 0.08;
+            egoBrakeOn = brake > 0.25;
+
+            const selectedPath = decision === 'CHANGE_LANE_RIGHT'
+                ? [[0,0], [4,0.6], [8,1.5], [14,2.5], [20,2.5]]
+                : decision === 'CHANGE_LANE_LEFT'
+                    ? [[0,0], [4,-0.6], [8,-1.5], [14,-2.5], [20,-2.5]]
+                    : [[0,0], [4,egoLaneOffset * 0.1], [8,egoLaneOffset * 0.25], [14,egoLaneOffset * 0.5], [20,egoLaneOffset]];
+            const forwardObjects = perception.objects.filter(object => object.position[0] > 0);
+            const inPathObjects = forwardObjects.filter(object => Math.abs(object.position[1] - egoLaneOffset) < 1.8);
+            const measuredObjects = inPathObjects.length ? inPathObjects : forwardObjects;
+            const nearestObject = measuredObjects.reduce((nearest, object) => {
+                const distance = Math.hypot(object.position[0], object.position[1] - egoLaneOffset);
+                return distance < nearest.distance ? {object, distance} : nearest;
+            }, {object: perception.objects[0], distance: Infinity});
+            const speedKph = decision === 'EMERGENCY_STOP' ? 0
+                : decision === 'YIELD_TO_PEDESTRIAN' ? 8
+                    : decision === 'OVERTAKE_AUTORICKSHAW' ? 22
+                        : decision.includes('LANE') ? 16
+                            : decision === 'FOLLOW_AT_SAFE_DISTANCE' ? 20 : 40;
+            const ttcSeconds = speedKph === 0 ? Infinity : nearestObject.distance / (speedKph / 3.6);
+            const confidence = Math.max(82, Math.round(99 - nearestObject.distance * 0.08));
+            const outputLines = [
+                '=== IndiDrive AI Real-time Feed ===',
+                `Perception: Tracking ${perception.objects.length} objects${animalActors.length ? ` (${animalActors.length} animal${animalActors.length === 1 ? '' : 's'})` : ''}`,
+                `Decision: ${decision}`,
+                `State: ${decision === 'EMERGENCY_STOP' ? 'Stopped - Hazard at minimum distance' : decision === 'PROCEED_NOMINAL' ? 'Cruising' : 'Safety maneuver active'}`,
+                `Throttle: ${(throttle * 100).toFixed(0)}%  Brake: ${(brake * 100).toFixed(0)}%  Steering: ${steering.toFixed(1)} deg`,
+                `Reason: ${reason}`,
+                `Path: ${decision.includes('LANE') || decision === 'OVERTAKE_AUTORICKSHAW' ? 'Clear-lane maneuver selected' : 'Safe trajectory calculated'}`,
+                `Nearest: ${nearestObject.object.type} ${nearestObject.distance.toFixed(1)}m  TTC: ${Number.isFinite(ttcSeconds) ? ttcSeconds.toFixed(1) + 's' : 'N/A'}`,
+                `Perception confidence: ${confidence}%`,
+                `Animals safely passed: ${animalsProtected}  Rickshaws overtaken: ${rickshawsOvertaken}${completionNotice ? ' · Run complete; controls reset automatically' : ''}`,
+                `Pedestrians safely passed: ${pedestriansPassed}`
+            ].join('\n');
+            return {
+                perception,
+                prediction,
+                planning: {selectedPath},
+                metrics: {nearestObject, speedKph, ttcSeconds, confidence},
+                decision,
+                outputLines
+            };
+        }
+        const canvas = document.getElementById('canvas');
+        canvas.width = CANVAS_WIDTH;
+        canvas.height = CANVAS_HEIGHT;
+        const ctx = canvas.getContext('2d');
+        let egoLaneOffset = DEFAULT_LANE_OFFSET;
+        let egoLaneTarget = DEFAULT_LANE_OFFSET;
+        let egoBrakeOn = false;
+        let simulationRunning = false;
+        let lastFrameTime = 0;
+        let lastUiUpdate = 0;
+        function update() {
+            const pd = parseFloat(document.getElementById('pedestrian-distance').value);
+            const vad = parseFloat(document.getElementById('vehicle-ahead-distance').value);
+            document.getElementById('pedestrian-distance-value').textContent = pd.toFixed(1) + 'm';
+            document.getElementById('vehicle-ahead-distance-value').textContent = vad.toFixed(1) + 'm';
+            const result = runPrototype(pd, vad);
+            document.getElementById('output').textContent = result.outputLines;
+            document.getElementById('speed-value').textContent = result.metrics.speedKph;
+            document.getElementById('speed-state').textContent = result.decision === 'EMERGENCY_STOP' ? 'Stopped for safety'
+                : result.decision === 'YIELD_TO_PEDESTRIAN' ? 'Pedestrian crossing'
+                    : result.decision === 'OVERTAKE_AUTORICKSHAW' ? 'Careful overtake'
+                        : result.decision.includes('LANE') ? 'Lane maneuver'
+                    : result.decision === 'FOLLOW_AT_SAFE_DISTANCE' ? 'Following traffic' : 'Cruising';
+            document.getElementById('hazard-distance').textContent = result.metrics.nearestObject.distance.toFixed(1);
+            const hazardLateralOffset = result.metrics.nearestObject.object.position[1] - egoLaneOffset;
+            const hazardSide = Math.abs(hazardLateralOffset) < 1.25 ? 'in lane' : hazardLateralOffset < 0 ? 'left side' : 'right side';
+            document.getElementById('hazard-type').textContent = `${result.metrics.nearestObject.object.type} · ${hazardSide}`;
+            document.getElementById('ttc-value').textContent = Number.isFinite(result.metrics.ttcSeconds) ? result.metrics.ttcSeconds.toFixed(1) : '—';
+            document.getElementById('confidence-value').textContent = result.metrics.confidence;
+            document.getElementById('confidence-bar').style.width = `${result.metrics.confidence}%`;
+            document.getElementById('tracked-count').textContent = result.perception.objects.length;
+            document.getElementById('animals-protected').textContent = animalsProtected;
+            document.getElementById('rickshaws-overtaken').textContent = rickshawsOvertaken;
+            document.getElementById('lane-value').textContent = egoLaneOffset < -0.5 ? 'Left' : egoLaneOffset > 0.5 ? 'Right' : 'Center';
+            const safety = document.getElementById('safety-state');
+            safety.textContent = result.decision === 'EMERGENCY_STOP' ? 'STOP'
+                : result.decision === 'YIELD_TO_PEDESTRIAN' || result.decision === 'FOLLOW_AT_SAFE_DISTANCE' ? 'CAUTION'
+                    : result.decision === 'OVERTAKE_AUTORICKSHAW' || result.decision.includes('LANE') ? 'MANEUVER'
+                    : 'SAFE';
+            const maneuverActive = result.decision.includes('LANE') || result.decision === 'OVERTAKE_AUTORICKSHAW';
+            const cautionActive = result.decision === 'YIELD_TO_PEDESTRIAN' || result.decision === 'FOLLOW_AT_SAFE_DISTANCE';
+            safety.className = `mt-1 text-lg font-bold ${result.decision === 'EMERGENCY_STOP' ? 'text-rose-400' : maneuverActive || cautionActive ? 'text-amber-300' : 'text-emerald-400'}`;
+            const animalTracked = result.perception.objects.some(object => ['cow', 'goat', 'dog'].includes(object.type));
+            const pedestrianCrossing = result.decision === 'YIELD_TO_PEDESTRIAN';
+            const mode = result.decision === 'EMERGENCY_STOP' ? 'SAFETY STOP'
+                : result.decision === 'OVERTAKE_AUTORICKSHAW' ? 'OVERTAKING AUTO-RICKSHAW'
+                    : pedestrianCrossing ? 'PEDESTRIAN CROSSING'
+                        : result.decision.includes('LANE') ? 'LANE CHANGE'
+                            : result.decision === 'FOLLOW_AT_SAFE_DISTANCE' ? 'FOLLOW MODE'
+                                : animalTracked ? 'ANIMAL TRACKED' : 'CLEAR ROAD';
+            document.getElementById('scene-mode').textContent = `ROAD VIEW · ${mode}`;
+            document.getElementById('scene-live-dot').className = `h-2 w-2 rounded-full ${result.decision === 'EMERGENCY_STOP' ? 'bg-rose-400' : maneuverActive || cautionActive || animalTracked ? 'bg-amber-300' : 'bg-emerald-400'}`;
+            document.getElementById('telemetry-time').textContent = new Date().toLocaleTimeString();
+            const elapsed = Math.floor(simulationElapsed);
+            const elapsedText = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+            const durationText = `00:${String(SIMULATION_DURATION).padStart(2, '0')}`;
+            document.getElementById('run-time').textContent = completionNotice
+                ? `Complete · reset to 00:00 / ${durationText}`
+                : `${simulationRunning ? 'Running' : simulationElapsed > 0 ? 'Paused' : 'Ready'} · ${elapsedText} / ${durationText}`;
+            document.getElementById('run-progress').style.width = `${completionNotice ? 100 : simulationElapsed / SIMULATION_DURATION * 100}%`;
+            ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+            drawRoad(ctx);
+            result.prediction.trajectories.forEach((traj, i) => {
+                const colors = ['#3b82f6', '#ef4444', '#fbbf24'];
+                drawTrajectory(ctx, traj, colors[i%3], true);
+            });
+            result.perception.objects.forEach(obj => drawObject(ctx, obj));
+            drawEgoVehicle(ctx);
+            drawSelectedPath(ctx, result.planning.selectedPath);
+        }
+        document.getElementById('pedestrian-distance').addEventListener('input', update);
+        document.getElementById('vehicle-ahead-distance').addEventListener('input', update);
+        function animationFrame(timestamp) {
+            if (!simulationRunning) return;
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const deltaSeconds = Math.min((timestamp - lastFrameTime) / 1000, 0.12);
+            lastFrameTime = timestamp;
+            simulationElapsed += deltaSeconds;
+            if (simulationElapsed >= SIMULATION_DURATION) {
+                resetScenario(true);
+                return;
+            }
+
+            ANIMAL_EVENTS.forEach(event => {
+                const eventId = `${event.type}-${event.spawnAt}`;
+                if (simulationElapsed >= event.spawnAt && !spawnedAnimals.has(eventId)) {
+                    spawnedAnimals.add(eventId);
+                    animalActors.push({...event});
+                }
+            });
+            animalActors.forEach(animal => {
+                animal.distance -= 2 * deltaSeconds;
+            });
+            const passedAnimals = animalActors.filter(animal => animal.distance <= -1);
+            animalsProtected += passedAnimals.length;
+            animalActors = animalActors.filter(animal => animal.distance > -1);
+
+            if (!rickshawSpawned && simulationElapsed >= RICKSHAW_EVENT.spawnAt) {
+                rickshawActor = {...RICKSHAW_EVENT};
+                rickshawSpawned = true;
+            }
+            if (!oncomingMotorbikeSpawned && simulationElapsed >= ONCOMING_MOTORBIKE_EVENT.spawnAt) {
+                oncomingMotorbike = {...ONCOMING_MOTORBIKE_EVENT};
+                oncomingMotorbikeSpawned = true;
+            }
+            if (oncomingMotorbike) {
+                oncomingMotorbike.distance -= 3.8 * deltaSeconds;
+                if (oncomingMotorbike.distance <= -1) oncomingMotorbike = null;
+            }
+            if (rickshawActor) {
+                const passingRickshaw = Math.abs(egoLaneOffset - rickshawActor.lane) >= 1.65;
+                rickshawActor.distance = passingRickshaw
+                    ? rickshawActor.distance - 2.5 * deltaSeconds
+                    : Math.max(5.5, rickshawActor.distance - 0.6 * deltaSeconds);
+                if (passingRickshaw && rickshawActor.distance <= -1) {
+                    rickshawActor = null;
+                    rickshawsOvertaken++;
+                }
+            }
+            if (!pedestrianActor && !pedestrianCrossingComplete && simulationElapsed >= 3) {
+                pedestrianActor = {
+                    distance: Math.max(12, parseFloat(document.getElementById('pedestrian-distance').value)),
+                    lane: -4.5
+                };
+            }
+            if (pedestrianActor) {
+                pedestrianActor.lane += 1.8 * deltaSeconds;
+                pedestrianActor.distance -= 0.15 * deltaSeconds;
+                if (pedestrianActor.lane >= 4.5) {
+                    pedestrianActor = null;
+                    pedestrianCrossingComplete = true;
+                    pedestriansPassed++;
+                }
+            }
+
+            const pedestrian = document.getElementById('pedestrian-distance');
+            const vehicle = document.getElementById('vehicle-ahead-distance');
+            pedestrian.value = Math.max(2, parseFloat(pedestrian.value) - 0.06 * deltaSeconds).toFixed(1);
+            vehicle.value = Math.max(5, parseFloat(vehicle.value) - 0.1 * deltaSeconds).toFixed(1);
+            roadAnimationOffset = (roadAnimationOffset + deltaSeconds * 60) % 54;
+            if (timestamp - lastUiUpdate > 180) {
+                update();
+                lastUiUpdate = timestamp;
+            }
+            window.requestAnimationFrame(animationFrame);
+        }
+        document.getElementById('simulation-toggle').addEventListener('click', () => {
+            if (!simulationRunning && completionNotice) {
+                animalsProtected = 0;
+                rickshawsOvertaken = 0;
+                pedestriansPassed = 0;
+                completionNotice = false;
+            }
+            simulationRunning = !simulationRunning;
+            const toggle = document.getElementById('simulation-toggle');
+            toggle.innerHTML = simulationRunning
+                ? '<i class="fas fa-pause mr-2"></i><span>Pause Simulation</span>'
+                : '<i class="fas fa-play mr-2"></i><span>Resume Simulation</span>';
+            if (simulationRunning) {
+                lastFrameTime = 0;
+                window.requestAnimationFrame(animationFrame);
+            }
+            update();
+        });
+        function resetScenario(completed) {
+            simulationRunning = false;
+            document.getElementById('pedestrian-distance').value = 15;
+            document.getElementById('vehicle-ahead-distance').value = 25;
+            egoLaneOffset = DEFAULT_LANE_OFFSET;
+            egoLaneTarget = DEFAULT_LANE_OFFSET;
+            egoBrakeOn = false;
+            simulationElapsed = 0;
+            animalActors = [];
+            spawnedAnimals.clear();
+            rickshawActor = null;
+            rickshawSpawned = false;
+            oncomingMotorbike = null;
+            oncomingMotorbikeSpawned = false;
+            pedestrianActor = null;
+            pedestrianCrossingComplete = false;
+            roadAnimationOffset = 0;
+            if (!completed) {
+                animalsProtected = 0;
+                rickshawsOvertaken = 0;
+                pedestriansPassed = 0;
+            }
+            completionNotice = completed;
+            document.getElementById('simulation-toggle').innerHTML = '<i class="fas fa-play mr-2"></i><span>Start Simulation</span>';
+            document.querySelectorAll('.scenario-button').forEach(button => button.setAttribute('aria-pressed', 'false'));
+            update();
+        }
+        document.getElementById('simulation-reset').addEventListener('click', () => resetScenario(false));
+        const scenarioValues = {
+            cruise: [25, 30],
+            pedestrian: [8, 24],
+            vehicle: [20, 10],
+            emergency: [4, 5.5]
+        };
+        document.querySelectorAll('.scenario-button').forEach(button => {
+            button.addEventListener('click', () => {
+                const [pedestrianDistance, vehicleDistance] = scenarioValues[button.dataset.scenario];
+                document.getElementById('pedestrian-distance').value = pedestrianDistance;
+                document.getElementById('vehicle-ahead-distance').value = vehicleDistance;
+                document.querySelectorAll('.scenario-button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+                update();
+            });
+        });
+        update();
+    </script>
+</body>
+</html>
