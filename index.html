@@ -257,13 +257,13 @@
     <script>
         const CANVAS_WIDTH = 800;
         const CANVAS_HEIGHT = 450;
-        const SIMULATION_DURATION = 58;
+        const SIMULATION_DURATION = 30;
         const DEFAULT_LANE_OFFSET = -1.25;
         const ANIMAL_EVENTS = [
-            {type: 'cow', spawnAt: 8, distance: 14, lane: 0},
-            {type: 'goat', spawnAt: 16, distance: 14, lane: 2.5},
-            {type: 'dog', spawnAt: 24, distance: 14, lane: -2.5},
-            {type: 'cow', spawnAt: 32, distance: 14, lane: 0}
+            {type: 'cow', spawnAt: 1, distance: 10, lane: 0},
+            {type: 'goat', spawnAt: 8, distance: 10, lane: 2.5},
+            {type: 'dog', spawnAt: 15, distance: 10, lane: -2.5},
+            {type: 'cow', spawnAt: 22, distance: 10, lane: 0}
         ];
         const RICKSHAW_EVENT = {spawnAt: 2, distance: 18, lane: 0};
         const ONCOMING_MOTORBIKE_EVENT = {spawnAt: 0, distance: 32, lane: 2.5};
@@ -778,6 +778,14 @@
                 reason = 'Vehicle ahead - following at a safe distance';
             }
 
+            if (animalHazard && (
+                decision === 'CHANGE_LANE_RIGHT' ||
+                decision === 'CHANGE_LANE_LEFT' ||
+                decision === 'EMERGENCY_STOP' ||
+                brake >= 0.25
+            )) {
+                animalHazard.safetyActionTaken = true;
+            }
             if (decision === 'CHANGE_LANE_RIGHT' || decision === 'CHANGE_LANE_LEFT' || decision === 'OVERTAKE_AUTORICKSHAW') {
                 egoLaneTarget = maneuverLane;
             }
@@ -816,7 +824,7 @@
                 `Path: ${decision.includes('LANE') || decision === 'OVERTAKE_AUTORICKSHAW' ? 'Clear-lane maneuver selected' : 'Safe trajectory calculated'}`,
                 `Nearest: ${nearestObject.object.type} ${nearestObject.distance.toFixed(1)}m  TTC: ${Number.isFinite(ttcSeconds) ? ttcSeconds.toFixed(1) + 's' : 'N/A'}`,
                 `Perception confidence: ${confidence}%`,
-                `Animals safely passed: ${animalsProtected}  Rickshaws overtaken: ${rickshawsOvertaken}${completionNotice ? ' · Run complete; controls reset automatically' : ''}`,
+                `Animals safely passed: ${animalsProtected}/${ANIMAL_EVENTS.length}  Rickshaws overtaken: ${rickshawsOvertaken}${completionNotice ? ' · Run complete; controls reset automatically' : ''}`,
                 `Pedestrians safely passed: ${pedestriansPassed}`,
                 ...(breakdownActive ? [
                     'ALERT: EV workshop assistance requested',
@@ -864,7 +872,7 @@
             document.getElementById('confidence-value').textContent = result.metrics.confidence;
             document.getElementById('confidence-bar').style.width = `${result.metrics.confidence}%`;
             document.getElementById('tracked-count').textContent = result.perception.objects.length;
-            document.getElementById('animals-protected').textContent = animalsProtected;
+            document.getElementById('animals-protected').textContent = `${animalsProtected} / ${ANIMAL_EVENTS.length}`;
             document.getElementById('rickshaws-overtaken').textContent = rickshawsOvertaken;
             document.getElementById('lane-value').textContent = egoLaneOffset < -0.5 ? 'Left' : egoLaneOffset > 0.5 ? 'Right' : 'Center';
             const safety = document.getElementById('safety-state');
@@ -893,7 +901,7 @@
             const elapsedText = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
             const durationText = `00:${String(SIMULATION_DURATION).padStart(2, '0')}`;
             document.getElementById('run-time').textContent = completionNotice
-                ? `Complete · reset to 00:00 / ${durationText}`
+                ? `Complete · ${animalsProtected}/${ANIMAL_EVENTS.length} animals protected`
                 : `${simulationRunning ? 'Running' : simulationElapsed > 0 ? 'Paused' : 'Ready'} · ${elapsedText} / ${durationText}`;
             document.getElementById('run-progress').style.width = `${completionNotice ? 100 : simulationElapsed / SIMULATION_DURATION * 100}%`;
             ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
@@ -923,14 +931,17 @@
                 const eventId = `${event.type}-${event.spawnAt}`;
                 if (simulationElapsed >= event.spawnAt && !spawnedAnimals.has(eventId)) {
                     spawnedAnimals.add(eventId);
-                    animalActors.push({...event});
+                    animalActors.push({...event, safetyActionTaken: false});
                 }
             });
             animalActors.forEach(animal => {
                 animal.distance -= 2 * deltaSeconds;
             });
             const passedAnimals = animalActors.filter(animal => animal.distance <= -1);
-            animalsProtected += passedAnimals.length;
+            const safelyPassedAnimals = passedAnimals.filter(animal =>
+                animal.safetyActionTaken || Math.abs(animal.lane - egoLaneOffset) >= 1.65
+            );
+            animalsProtected += safelyPassedAnimals.length;
             animalActors = animalActors.filter(animal => animal.distance > -1);
 
             if (!rickshawSpawned && simulationElapsed >= RICKSHAW_EVENT.spawnAt) {
