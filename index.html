@@ -114,7 +114,17 @@
                 <button type="button" class="scenario-button rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 transition hover:border-blue-400" data-scenario="pedestrian" aria-pressed="false"><i class="fas fa-person-walking mr-2"></i>Pedestrian</button>
                 <button type="button" class="scenario-button rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 transition hover:border-blue-400" data-scenario="vehicle" aria-pressed="false"><i class="fas fa-car mr-2"></i>Slow vehicle</button>
                 <button type="button" class="scenario-button rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 transition hover:border-blue-400" data-scenario="emergency" aria-pressed="false"><i class="fas fa-triangle-exclamation mr-2"></i>Emergency stop</button>
+                <button type="button" class="scenario-button rounded-full border border-rose-700 px-4 py-2 text-sm text-rose-300 transition hover:border-rose-400" data-scenario="breakdown" aria-pressed="false"><i class="fas fa-wrench mr-2"></i>EV breakdown</button>
                 <span class="ml-auto text-xs text-slate-500">Illustrative simulation • not for real vehicle control</span>
+            </div>
+            <div id="breakdown-alert" class="mb-6 hidden rounded-2xl border border-rose-700 bg-rose-950/80 p-4 text-rose-100 shadow-xl" role="alert" aria-live="assertive">
+                <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <p class="font-bold"><i class="fas fa-circle-exclamation mr-2"></i>Vehicle breakdown detected</p>
+                        <p id="breakdown-workshop-status" class="mt-1 text-sm text-rose-200">Locating the nearest EV-capable workshop...</p>
+                    </div>
+                    <a id="breakdown-workshop-link" href="#" target="_blank" rel="noopener" class="hidden rounded-lg bg-white px-4 py-2 text-center text-sm font-bold text-rose-900 hover:bg-rose-50">Open directions</a>
+                </div>
             </div>
             <div class="grid lg:grid-cols-3 gap-8">
                 <div class="lg:col-span-2">
@@ -271,6 +281,13 @@
         let pedestriansPassed = 0;
         let completionNotice = false;
         let roadAnimationOffset = 0;
+        let breakdownActive = false;
+        let workshopLookupStarted = false;
+        const fallbackEVWorkshops = [
+            {name: 'Central EV Service Centre', lat: 28.6139, lon: 77.2090},
+            {name: 'Metro EV Repair Hub', lat: 28.5355, lon: 77.3910},
+            {name: 'City EV Workshop', lat: 28.4595, lon: 77.0266}
+        ];
         function worldToCanvas(pt) {
             return [CANVAS_WIDTH / 2 + pt[1] * 30, 440 - pt[0] * 8.5];
         }
@@ -549,6 +566,63 @@
             ctx.stroke();
             ctx.setLineDash([]);
         }
+        function haversineKm(lat1, lon1, lat2, lon2) {
+            const radians = degrees => degrees * Math.PI / 180;
+            const dLat = radians(lat2 - lat1);
+            const dLon = radians(lon2 - lon1);
+            const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(dLon / 2) ** 2;
+            return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+        function showWorkshop(workshop, lat, lon) {
+            const status = document.getElementById('breakdown-workshop-status');
+            const link = document.getElementById('breakdown-workshop-link');
+            const distance = lat !== null ? haversineKm(lat, lon, workshop.lat, workshop.lon) : null;
+            status.textContent = distance !== null
+                ? `Alert sent to ${workshop.name} · ${distance.toFixed(1)} km away`
+                : `Nearest workshop: ${workshop.name} · location permission unavailable`;
+            link.href = `https://www.google.com/maps/dir/?api=1&destination=${workshop.lat},${workshop.lon}`;
+            link.classList.remove('hidden');
+        }
+        async function findNearestEVWorkshop() {
+            if (workshopLookupStarted) return;
+            workshopLookupStarted = true;
+            if (!navigator.geolocation) {
+                showWorkshop(fallbackEVWorkshops[0], null, null);
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(async position => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                try {
+                    const radiusMeters = 25000;
+                    const query = `[out:json];(nwr["shop"="car_repair"](around:${radiusMeters},${lat},${lon});nwr["amenity"="car_repair"](around:${radiusMeters},${lat},${lon});nwr["service"="vehicle"](around:${radiusMeters},${lat},${lon}););out center;`;
+                    const response = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`);
+                    if (!response.ok) throw new Error('Workshop lookup failed');
+                    const data = await response.json();
+                    const candidates = data.elements
+                        .map(element => {
+                            const elementLat = element.lat ?? element.center?.lat;
+                            const elementLon = element.lon ?? element.center?.lon;
+                            if (!elementLat || !elementLon) return null;
+                            return {
+                                name: element.tags?.name || 'EV-capable vehicle workshop',
+                                lat: elementLat,
+                                lon: elementLon
+                            };
+                        })
+                        .filter(Boolean);
+                    if (!candidates.length) throw new Error('No workshop found');
+                    candidates.sort((a, b) =>
+                        haversineKm(lat, lon, a.lat, a.lon) - haversineKm(lat, lon, b.lat, b.lon));
+                    showWorkshop(candidates[0], lat, lon);
+                } catch (error) {
+                    const nearest = [...fallbackEVWorkshops].sort((a, b) =>
+                        haversineKm(lat, lon, a.lat, a.lon) - haversineKm(lat, lon, b.lat, b.lon))[0];
+                    showWorkshop(nearest, lat, lon);
+                }
+            }, () => showWorkshop(fallbackEVWorkshops[0], null, null));
+        }
         function runPrototype(pd, vad) {
             const pedestrianObjects = simulationRunning
                 ? pedestrianActor
@@ -603,7 +677,13 @@
             const crossingPedestrian = pedestrianActor && pedestrianActor.distance < 20 &&
                 Math.abs(pedestrianActor.lane - egoLaneOffset) < 1.8;
 
-            if (animalHazard && animalHazard.distance < 5.5) {
+            if (breakdownActive) {
+                decision = 'SYSTEM_FAULT';
+                throttle = 0;
+                brake = 1;
+                steering = 0;
+                reason = 'Vehicle system breakdown - stopped safely and alerted the nearest EV workshop';
+            } else if (animalHazard && animalHazard.distance < 5.5) {
                 decision = 'EMERGENCY_STOP';
                 throttle = 0;
                 brake = 1;
@@ -719,7 +799,7 @@
                 const distance = Math.hypot(object.position[0], object.position[1] - egoLaneOffset);
                 return distance < nearest.distance ? {object, distance} : nearest;
             }, {object: perception.objects[0], distance: Infinity});
-            const speedKph = decision === 'EMERGENCY_STOP' ? 0
+            const speedKph = decision === 'EMERGENCY_STOP' || decision === 'SYSTEM_FAULT' ? 0
                 : decision === 'YIELD_TO_PEDESTRIAN' ? 8
                     : decision === 'OVERTAKE_AUTORICKSHAW' ? 22
                         : decision.includes('LANE') ? 16
@@ -737,7 +817,11 @@
                 `Nearest: ${nearestObject.object.type} ${nearestObject.distance.toFixed(1)}m  TTC: ${Number.isFinite(ttcSeconds) ? ttcSeconds.toFixed(1) + 's' : 'N/A'}`,
                 `Perception confidence: ${confidence}%`,
                 `Animals safely passed: ${animalsProtected}  Rickshaws overtaken: ${rickshawsOvertaken}${completionNotice ? ' · Run complete; controls reset automatically' : ''}`,
-                `Pedestrians safely passed: ${pedestriansPassed}`
+                `Pedestrians safely passed: ${pedestriansPassed}`,
+                ...(breakdownActive ? [
+                    'ALERT: EV workshop assistance requested',
+                    `Nearest workshop: ${document.getElementById('breakdown-workshop-status').textContent}`
+                ] : [])
             ].join('\n');
             return {
                 perception,
@@ -766,7 +850,8 @@
             const result = runPrototype(pd, vad);
             document.getElementById('output').textContent = result.outputLines;
             document.getElementById('speed-value').textContent = result.metrics.speedKph;
-            document.getElementById('speed-state').textContent = result.decision === 'EMERGENCY_STOP' ? 'Stopped for safety'
+            document.getElementById('speed-state').textContent = result.decision === 'SYSTEM_FAULT' ? 'Breakdown - stopped safely'
+                : result.decision === 'EMERGENCY_STOP' ? 'Stopped for safety'
                 : result.decision === 'YIELD_TO_PEDESTRIAN' ? 'Pedestrian crossing'
                     : result.decision === 'OVERTAKE_AUTORICKSHAW' ? 'Careful overtake'
                         : result.decision.includes('LANE') ? 'Lane maneuver'
@@ -783,23 +868,26 @@
             document.getElementById('rickshaws-overtaken').textContent = rickshawsOvertaken;
             document.getElementById('lane-value').textContent = egoLaneOffset < -0.5 ? 'Left' : egoLaneOffset > 0.5 ? 'Right' : 'Center';
             const safety = document.getElementById('safety-state');
-            safety.textContent = result.decision === 'EMERGENCY_STOP' ? 'STOP'
+            safety.textContent = result.decision === 'SYSTEM_FAULT' ? 'BREAKDOWN'
+                : result.decision === 'EMERGENCY_STOP' ? 'STOP'
                 : result.decision === 'YIELD_TO_PEDESTRIAN' || result.decision === 'FOLLOW_AT_SAFE_DISTANCE' ? 'CAUTION'
                     : result.decision === 'OVERTAKE_AUTORICKSHAW' || result.decision.includes('LANE') ? 'MANEUVER'
                     : 'SAFE';
             const maneuverActive = result.decision.includes('LANE') || result.decision === 'OVERTAKE_AUTORICKSHAW';
             const cautionActive = result.decision === 'YIELD_TO_PEDESTRIAN' || result.decision === 'FOLLOW_AT_SAFE_DISTANCE';
-            safety.className = `mt-1 text-lg font-bold ${result.decision === 'EMERGENCY_STOP' ? 'text-rose-400' : maneuverActive || cautionActive ? 'text-amber-300' : 'text-emerald-400'}`;
+            safety.className = `mt-1 text-lg font-bold ${result.decision === 'EMERGENCY_STOP' || result.decision === 'SYSTEM_FAULT' ? 'text-rose-400' : maneuverActive || cautionActive ? 'text-amber-300' : 'text-emerald-400'}`;
             const animalTracked = result.perception.objects.some(object => ['cow', 'goat', 'dog'].includes(object.type));
             const pedestrianCrossing = result.decision === 'YIELD_TO_PEDESTRIAN';
-            const mode = result.decision === 'EMERGENCY_STOP' ? 'SAFETY STOP'
+            const mode = result.decision === 'SYSTEM_FAULT' ? 'VEHICLE BREAKDOWN'
+                : result.decision === 'EMERGENCY_STOP' ? 'SAFETY STOP'
                 : result.decision === 'OVERTAKE_AUTORICKSHAW' ? 'OVERTAKING AUTO-RICKSHAW'
                     : pedestrianCrossing ? 'PEDESTRIAN CROSSING'
                         : result.decision.includes('LANE') ? 'LANE CHANGE'
                             : result.decision === 'FOLLOW_AT_SAFE_DISTANCE' ? 'FOLLOW MODE'
                                 : animalTracked ? 'ANIMAL TRACKED' : 'CLEAR ROAD';
             document.getElementById('scene-mode').textContent = `ROAD VIEW · ${mode}`;
-            document.getElementById('scene-live-dot').className = `h-2 w-2 rounded-full ${result.decision === 'EMERGENCY_STOP' ? 'bg-rose-400' : maneuverActive || cautionActive || animalTracked ? 'bg-amber-300' : 'bg-emerald-400'}`;
+            document.getElementById('scene-live-dot').className = `h-2 w-2 rounded-full ${result.decision === 'EMERGENCY_STOP' || result.decision === 'SYSTEM_FAULT' ? 'bg-rose-400' : maneuverActive || cautionActive || animalTracked ? 'bg-amber-300' : 'bg-emerald-400'}`;
+            document.getElementById('breakdown-alert').classList.toggle('hidden', !breakdownActive);
             document.getElementById('telemetry-time').textContent = new Date().toLocaleTimeString();
             const elapsed = Math.floor(simulationElapsed);
             const elapsedText = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
@@ -929,6 +1017,8 @@
             pedestrianActor = null;
             pedestrianCrossingComplete = false;
             roadAnimationOffset = 0;
+            breakdownActive = false;
+            workshopLookupStarted = false;
             if (!completed) {
                 animalsProtected = 0;
                 rickshawsOvertaken = 0;
@@ -944,13 +1034,24 @@
             cruise: [25, 30],
             pedestrian: [8, 24],
             vehicle: [20, 10],
-            emergency: [4, 5.5]
+            emergency: [4, 5.5],
+            breakdown: [20, 25]
         };
         document.querySelectorAll('.scenario-button').forEach(button => {
             button.addEventListener('click', () => {
                 const [pedestrianDistance, vehicleDistance] = scenarioValues[button.dataset.scenario];
                 document.getElementById('pedestrian-distance').value = pedestrianDistance;
                 document.getElementById('vehicle-ahead-distance').value = vehicleDistance;
+                breakdownActive = button.dataset.scenario === 'breakdown';
+                workshopLookupStarted = false;
+                if (breakdownActive) {
+                    document.getElementById('breakdown-workshop-status').textContent = 'Locating the nearest EV-capable workshop...';
+                    document.getElementById('breakdown-workshop-link').classList.add('hidden');
+                    findNearestEVWorkshop();
+                } else {
+                    document.getElementById('breakdown-alert').classList.add('hidden');
+                    document.getElementById('breakdown-workshop-link').classList.add('hidden');
+                }
                 document.querySelectorAll('.scenario-button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
                 update();
             });
