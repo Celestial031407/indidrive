@@ -123,7 +123,10 @@
                         <p class="font-bold"><i class="fas fa-circle-exclamation mr-2"></i>Vehicle breakdown detected</p>
                         <p id="breakdown-workshop-status" class="mt-1 text-sm text-rose-200">Locating the nearest EV-capable workshop...</p>
                     </div>
-                    <a id="breakdown-workshop-link" href="#" target="_blank" rel="noopener" class="hidden rounded-lg bg-white px-4 py-2 text-center text-sm font-bold text-rose-900 hover:bg-rose-50">Open directions</a>
+                    <div class="flex flex-wrap gap-2">
+                        <a id="breakdown-call-link" href="#" class="hidden rounded-lg bg-rose-200 px-4 py-2 text-center text-sm font-bold text-rose-950 hover:bg-rose-100"><i class="fas fa-phone mr-2"></i><span>Call workshop</span></a>
+                        <a id="breakdown-workshop-link" href="#" target="_blank" rel="noopener" class="hidden rounded-lg bg-white px-4 py-2 text-center text-sm font-bold text-rose-900 hover:bg-rose-50">Open directions</a>
+                    </div>
                 </div>
             </div>
             <div class="grid lg:grid-cols-3 gap-8">
@@ -577,12 +580,21 @@
         function showWorkshop(workshop, lat, lon) {
             const status = document.getElementById('breakdown-workshop-status');
             const link = document.getElementById('breakdown-workshop-link');
+            const callLink = document.getElementById('breakdown-call-link');
             const distance = lat !== null ? haversineKm(lat, lon, workshop.lat, workshop.lon) : null;
             status.textContent = distance !== null
                 ? `Alert sent to ${workshop.name} · ${distance.toFixed(1)} km away`
                 : `Nearest workshop: ${workshop.name} · location permission unavailable`;
             link.href = `https://www.google.com/maps/dir/?api=1&destination=${workshop.lat},${workshop.lon}`;
             link.classList.remove('hidden');
+            callLink.classList.add('hidden');
+            const phone = typeof workshop.phone === 'string' ? workshop.phone.trim() : '';
+            const dialablePhone = phone.replace(/[^\d+]/g, '');
+            if (/^\+?\d{5,15}$/.test(dialablePhone)) {
+                callLink.href = `tel:${dialablePhone}`;
+                callLink.querySelector('span').textContent = `Call ${phone}`;
+                callLink.classList.remove('hidden');
+            }
         }
         async function findNearestEVWorkshop() {
             if (workshopLookupStarted) return;
@@ -608,7 +620,8 @@
                             return {
                                 name: element.tags?.name || 'EV-capable vehicle workshop',
                                 lat: elementLat,
-                                lon: elementLon
+                                lon: elementLon,
+                                phone: element.tags?.phone || element.tags?.['contact:phone'] || null
                             };
                         })
                         .filter(Boolean);
@@ -1062,6 +1075,7 @@
                 } else {
                     document.getElementById('breakdown-alert').classList.add('hidden');
                     document.getElementById('breakdown-workshop-link').classList.add('hidden');
+                    document.getElementById('breakdown-call-link').classList.add('hidden');
                 }
                 document.querySelectorAll('.scenario-button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
                 update();
