@@ -155,6 +155,13 @@
                     </div>
                 </div>
                 <div class="space-y-8">
+                    <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 font-mono text-sm shadow-xl">
+                        <div class="flex items-center justify-between mb-4 text-slate-400">
+                            <span><i class="fas fa-wave-square mr-2"></i> Live telemetry</span>
+                            <span id="telemetry-time" class="text-xs">00:00:00</span>
+                        </div>
+                        <pre id="output" class="text-blue-400 overflow-x-auto whitespace-pre-wrap"></pre>
+                    </div>
                     <div class="glass-card p-6 rounded-2xl text-slate-900 shadow-xl">
                         <h3 class="font-bold text-lg mb-6 flex items-center">
                             <i class="fas fa-sliders-h mr-2 text-blue-600"></i> Control Parameters
@@ -190,13 +197,6 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 font-mono text-sm shadow-xl">
-                        <div class="flex items-center justify-between mb-4 text-slate-400">
-                            <span><i class="fas fa-wave-square mr-2"></i> Live telemetry</span>
-                            <span id="telemetry-time" class="text-xs">00:00:00</span>
-                        </div>
-                        <pre id="output" class="text-blue-400 overflow-x-auto whitespace-pre-wrap"></pre>
                     </div>
                 </div>
             </div>
