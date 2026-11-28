@@ -423,21 +423,23 @@
         }
         function drawEgoVehicle(ctx) {
             ctx.save();
-            ctx.translate(egoLaneOffset * 30, 0);
+            const scale = 1 - egoForwardOffset / 1200;
+            ctx.translate(CANVAS_WIDTH / 2 + egoLaneOffset * 30, CANVAS_HEIGHT - 82 - egoForwardOffset);
+            ctx.scale(scale, scale);
             ctx.shadowColor = '#38bdf8';
             ctx.shadowBlur = 20;
             ctx.fillStyle = '#0ea5e9';
             ctx.beginPath();
-            ctx.roundRect(CANVAS_WIDTH / 2 - 19, CANVAS_HEIGHT - 82, 38, 58, 9);
+            ctx.roundRect(-19, 0, 38, 58, 9);
             ctx.fill();
             ctx.shadowBlur = 0;
             ctx.fillStyle = '#bae6fd';
             ctx.beginPath();
-            ctx.roundRect(CANVAS_WIDTH / 2 - 13, CANVAS_HEIGHT - 71, 26, 19, 5);
+            ctx.roundRect(-13, 11, 26, 19, 5);
             ctx.fill();
             ctx.fillStyle = egoBrakeOn ? '#fb7185' : '#fef08a';
-            ctx.fillRect(CANVAS_WIDTH / 2 - 15, CANVAS_HEIGHT - 30, 8, 4);
-            ctx.fillRect(CANVAS_WIDTH / 2 + 7, CANVAS_HEIGHT - 30, 8, 4);
+            ctx.fillRect(-15, 52, 8, 4);
+            ctx.fillRect(7, 52, 8, 4);
             ctx.restore();
         }
         function drawObject(ctx, obj) {
@@ -866,6 +868,8 @@
         const ctx = canvas.getContext('2d');
         let egoLaneOffset = DEFAULT_LANE_OFFSET;
         let egoLaneTarget = DEFAULT_LANE_OFFSET;
+        let egoForwardOffset = 0;
+        let egoSpeedKph = 0;
         let egoBrakeOn = false;
         let simulationRunning = false;
         let lastFrameTime = 0;
@@ -876,6 +880,7 @@
             document.getElementById('pedestrian-distance-value').textContent = pd.toFixed(1) + 'm';
             document.getElementById('vehicle-ahead-distance-value').textContent = vad.toFixed(1) + 'm';
             const result = runPrototype(pd, vad);
+            egoSpeedKph = result.metrics.speedKph;
             document.getElementById('output').textContent = result.outputLines;
             document.getElementById('speed-value').textContent = result.metrics.speedKph;
             document.getElementById('speed-state').textContent = result.decision === 'SYSTEM_FAULT' ? 'Breakdown - stopped safely'
@@ -932,7 +937,10 @@
             });
             result.perception.objects.forEach(obj => drawObject(ctx, obj));
             drawEgoVehicle(ctx);
+            ctx.save();
+            ctx.translate(0, -egoForwardOffset);
             drawSelectedPath(ctx, result.planning.selectedPath);
+            ctx.restore();
         }
         document.getElementById('pedestrian-distance').addEventListener('input', update);
         document.getElementById('vehicle-ahead-distance').addEventListener('input', update);
@@ -1006,7 +1014,8 @@
             const vehicle = document.getElementById('vehicle-ahead-distance');
             pedestrian.value = Math.max(2, parseFloat(pedestrian.value) - 0.06 * deltaSeconds).toFixed(1);
             vehicle.value = Math.max(5, parseFloat(vehicle.value) - 0.1 * deltaSeconds).toFixed(1);
-            roadAnimationOffset = (roadAnimationOffset + deltaSeconds * 60) % 54;
+            egoForwardOffset = Math.min(120, egoForwardOffset + egoSpeedKph / 40 * 5 * deltaSeconds);
+            roadAnimationOffset = (roadAnimationOffset + deltaSeconds * egoSpeedKph / 40 * 60) % 54;
             if (timestamp - lastUiUpdate > 180) {
                 update();
                 lastUiUpdate = timestamp;
@@ -1037,6 +1046,8 @@
             document.getElementById('vehicle-ahead-distance').value = 25;
             egoLaneOffset = DEFAULT_LANE_OFFSET;
             egoLaneTarget = DEFAULT_LANE_OFFSET;
+            egoForwardOffset = 0;
+            egoSpeedKph = 0;
             egoBrakeOn = false;
             simulationElapsed = 0;
             animalActors = [];
