@@ -588,12 +588,16 @@
             link.href = `https://www.google.com/maps/dir/?api=1&destination=${workshop.lat},${workshop.lon}`;
             link.classList.remove('hidden');
             callLink.classList.add('hidden');
+            callLink.href = '#';
+            callLink.querySelector('span').textContent = 'Call workshop';
             const phone = typeof workshop.phone === 'string' ? workshop.phone.trim() : '';
             const dialablePhone = phone.replace(/[^\d+]/g, '');
             if (/^\+?\d{5,15}$/.test(dialablePhone)) {
                 callLink.href = `tel:${dialablePhone}`;
                 callLink.querySelector('span').textContent = `Call ${phone}`;
                 callLink.classList.remove('hidden');
+            } else {
+                status.textContent += ' · No phone number is listed; use Open directions to contact the workshop';
             }
         }
         async function findNearestEVWorkshop() {
@@ -621,7 +625,8 @@
                                 name: element.tags?.name || 'EV-capable vehicle workshop',
                                 lat: elementLat,
                                 lon: elementLon,
-                                phone: element.tags?.phone || element.tags?.['contact:phone'] || null
+                                phone: element.tags?.phone || element.tags?.['contact:phone'] ||
+                                    element.tags?.mobile || element.tags?.['contact:mobile'] || null
                             };
                         })
                         .filter(Boolean);
@@ -801,6 +806,8 @@
             }
             if (decision === 'CHANGE_LANE_RIGHT' || decision === 'CHANGE_LANE_LEFT' || decision === 'OVERTAKE_AUTORICKSHAW') {
                 egoLaneTarget = maneuverLane;
+            } else if (egoLaneTarget !== DEFAULT_LANE_OFFSET && !laneIsClear(egoLaneTarget)) {
+                egoLaneTarget = DEFAULT_LANE_OFFSET;
             }
             if (decision === 'PROCEED_NOMINAL' && !animalStillAhead && !rickshawStillAhead && !pedestrianActor) {
                 egoLaneTarget = DEFAULT_LANE_OFFSET;
@@ -1071,6 +1078,7 @@
                 if (breakdownActive) {
                     document.getElementById('breakdown-workshop-status').textContent = 'Locating the nearest EV-capable workshop...';
                     document.getElementById('breakdown-workshop-link').classList.add('hidden');
+                    document.getElementById('breakdown-call-link').classList.add('hidden');
                     findNearestEVWorkshop();
                 } else {
                     document.getElementById('breakdown-alert').classList.add('hidden');
